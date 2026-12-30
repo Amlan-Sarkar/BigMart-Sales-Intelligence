@@ -43,13 +43,13 @@ BigMart operates multiple retail outlets selling thousands of products. Sales va
 
 ## Approach
 
-1. **Data Cleaning** – Standardise categories, impute missing weights & outlet sizes, create outlet age
+1. **Data Cleaning** – Standardize `Item_Fat_Content` (and align non-consumables), impute weights & outlet sizes strictly from training folds
 2. **EDA** – Sales distribution, product & outlet analysis, key business insights
-3. **Feature Engineering** – MRP segments, outlet age groups, visibility flag, grouped item types
-4. **Modelling** – Compare Linear Regression, Random Forest, Extra Trees, XGBoost, LightGBM
-5. **Validation** – Hold-out split + GroupKFold (by product) to test generalisation to unseen items
-6. **Explainability** – Feature importance + SHAP
-7. **Deployment** – Streamlit app for interactive predictions
+3. **Feature Engineering** – 4-tier `MRP_Cluster`, `Item_Category` (`FD`/`DR`/`NC`), `Outlet_Identifier`, non-zero visibility cleanup, `OneHotEncoder` + `StandardScaler`
+4. **Modelling** – Compare Ridge Regression, Random Forest, Extra Trees, XGBoost, LightGBM, HistGBR (Poisson), and Stacking Ensemble
+5. **Validation & Calibration** – 5-fold `GroupKFold` (grouped by `Item_Identifier`) + out-of-fold conformal 90% quantile intervals (`q05`/`q95`)
+6. **Explainability** – Permutation `R²` drop importance + live per-prediction grouped SHAP drivers
+7. **Deployment** – 4-tab Streamlit app with What-If Simulator, Batch CSV Roll-Up, and Error Analysis
 
 ---
 
@@ -64,11 +64,13 @@ BigMart operates multiple retail outlets selling thousands of products. Sales va
 | **Top-Quartile High-Revenue SKU Detection** | **ROC-AUC** | **`0.8894`** | Spots top-25% revenue product-outlet pairs (`≥ ₹3,101`) |
 
 - **Top Drivers (Permutation R² Drop):** `Item_MRP` (`42.7%`), `Outlet_Type` (`41.1%`), `Outlet_Identifier` (`7.3%`), `MRP_Cluster` (`6.2%`), `Outlet_Age` (`2.6%`).
-- **Why Row-Level R² Caps Near ~0.60:** Even an in-sample lookup on `Outlet_Identifier` + 10 `Item_MRP` quantiles only explains `R² = 0.6053` on `Train.csv`; the remaining variance is irreducible store-SKU randomness. Conformal intervals and store/category roll-ups make predictions decision-ready without target leakage.
+- **How to Read These Numbers:** Individual product-store sales naturally fluctuate—even knowing the exact store and price tier only explains about **60%** of single-item variation (`R² = 0.6000`). Pairing each forecast with a **90% range** and rolling predictions up to the **store (`95.9%` accuracy)** and **category (`94.9%` accuracy)** levels averages out daily item noise for reliable retail planning.
 
 ---
 
-## Dashboard Screenshots
+## Dashboard Screenshots *(v1 Archive)*
+
+> *(These screenshots are from the initial v1 3-tab release; the current 4-tab app adds live per-prediction SHAP drivers, the MRP/Outlet What-If Simulator, Batch CSV Forecasting, and Error Analysis.)*
 
 ### Make Prediction
 
