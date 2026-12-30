@@ -613,10 +613,8 @@ with tab4:
             )
 
     st.info(
-        "**Why Row-Level R² Caps Near ~0.60:** "
-        "Even an in-sample lookup on `Outlet_Identifier` + 10 `Item_MRP` quantiles only explains "
-        "`R² = 0.6053` on `Train.csv`; the remaining ~39.5% is irreducible store-SKU randomness. "
-        "Combining `GroupKFold` validation at `R² 0.6000`, Conformal Quantile Intervals at `90.0%` coverage, "
-        "and Store/Category roll-ups at `95.9%` / `94.9%` accuracy turns noisy SKU estimates into "
-        "reliable retail decisions without target leakage."
+        "**How to Read These Numbers:** Individual product-store sales naturally fluctuate—even knowing the exact store and price tier "
+        "only explains about **60%** of single-item variation (`R² = 0.6000`). To make forecasts practical for planning, the app pairs "
+        "each prediction with a **90% range** showing the expected low-to-high spread, and rolls forecasts up to the **store at 95.9% accuracy** "
+        "and **category at 94.9% accuracy**, where item-level noise averages out."
     )
