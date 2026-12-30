@@ -130,7 +130,7 @@ class TestPipeline(unittest.TestCase):
         prev_cwd = os.getcwd()
         try:
             os.chdir(ROOT_DIR)
-            at = AppTest.from_file("app.py", default_timeout=30)
+            at = AppTest.from_file(ROOT_DIR / "app.py", default_timeout=30)
             at.run()
             self.assertEqual(len(at.exception), 0)
             at.button[0].click().run()
