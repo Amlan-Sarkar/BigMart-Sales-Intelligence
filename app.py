@@ -5,6 +5,7 @@ from __future__ import annotations
 import pickle
 from pathlib import Path
 
+import altair as alt
 import numpy as np
 import pandas as pd
 import shap
@@ -386,8 +387,26 @@ with tab1:
     if shap_df is not None:
         s_col1, s_col2 = st.columns([1.4, 1.0])
         with s_col1:
-            top_shap = shap_df.head(8).sort_values("Impact_INR", ascending=True).set_index("Feature")[["Impact_INR"]]
-            st.bar_chart(top_shap, height=280, horizontal=True)
+            top_shap = shap_df.head(8).copy()
+            shap_chart = (
+                alt.Chart(top_shap)
+                .mark_bar(cornerRadiusEnd=3)
+                .encode(
+                    x=alt.X("Impact_INR:Q", title="SHAP Impact (₹)"),
+                    y=alt.Y("Feature:N", sort=alt.EncodingSortField(field="AbsImpact", order="descending"), title=None),
+                    color=alt.condition(
+                        alt.datum.Impact_INR >= 0,
+                        alt.value("#10b981"),
+                        alt.value("#ef4444"),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Feature:N", title="Feature"),
+                        alt.Tooltip("Impact_INR:Q", title="Impact (₹)", format="+,.0f"),
+                    ],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(shap_chart, width="stretch")
         with s_col2:
             st.caption(
                 f"Dataset baseline average: **₹{base_val:,.0f}** → "
@@ -434,6 +453,43 @@ with tab1:
     sim_df["Predicted_Sales"] = np.clip(model.predict(sim_X), 0.0, None)
     sim_pivot = sim_df.pivot(index="Item_MRP", columns="Outlet_Type", values="Predicted_Sales")
     st.line_chart(sim_pivot, height=320)
+
+    # Exact comparison at the user's current Item_MRP across all 4 outlet formats
+    curr_rows = [
+        {
+            "Item_Category": cat_code,
+            "Item_Fat_Content": item_fat,
+            "Item_Type": item_type,
+            "Item_MRP": float(item_mrp),
+            "Item_Weight": item_weight,
+            "Item_Visibility": item_visibility,
+            "Outlet_Identifier": selected_outlet,
+            "Outlet_Type": otype,
+            "Outlet_Size": outlet_size,
+            "Outlet_Location_Type": outlet_location,
+            "Outlet_Age": outlet_age,
+        }
+        for otype in options["Outlet_Type"]
+    ]
+    curr_df = pd.DataFrame(curr_rows)
+    curr_df["Predicted_Sales"] = np.clip(
+        model.predict(transform_features(curr_df, pipeline_meta["stats"])), 0.0, None
+    )
+    grocery_base = float(
+        curr_df.loc[curr_df["Outlet_Type"] == "Grocery Store", "Predicted_Sales"].iloc[0]
+    ) if "Grocery Store" in curr_df["Outlet_Type"].values else float(curr_df["Predicted_Sales"].min())
+
+    st.caption(f"Predicted sales at current MRP (₹{item_mrp:,.0f}) across outlet formats:")
+    u_cols = st.columns(len(curr_df))
+    for col, (_, row) in zip(u_cols, curr_df.sort_values("Predicted_Sales").iterrows()):
+        val = float(row["Predicted_Sales"])
+        diff = val - grocery_base
+        col.metric(
+            row["Outlet_Type"],
+            f"₹{val:,.0f}",
+            f"+₹{diff:,.0f} vs Grocery" if diff > 1 else "Baseline format",
+            delta_color="normal" if diff > 1 else "off",
+        )
 
 
 # ============================================================================

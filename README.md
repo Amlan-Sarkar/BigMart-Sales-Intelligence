@@ -1,5 +1,9 @@
 # BigMart Sales Intelligence & Prediction
 
+[![Live Streamlit App](https://img.shields.io/badge/Streamlit-Live_App-FF4B4B?logo=streamlit&logoColor=white)](https://bigmart-sales-intelligence-amlan-sarkar.streamlit.app/)
+[![CI](https://github.com/Amlan-Sarkar/BigMart-Sales-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Amlan-Sarkar/BigMart-Sales-Intelligence/actions/workflows/ci.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+
 Machine learning project that predicts **item-outlet sales** for BigMart retail stores and delivers the model through an interactive Streamlit app.
 
 ---
@@ -129,6 +133,14 @@ Evaluated out-of-fold using 5-fold GroupKFold grouped by `Item_Identifier`.
 │   └── 08-error-analysis-diagnostics.png
 ├── notebook/
 │   └── Amlan_Sarkar_BigMart_Sales_Intelligence_and_Prediction.ipynb
+├── tests/
+│   ├── __init__.py
+│   └── test_pipeline.py           # Unit, calibration & Streamlit AppTest smoke tests
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Automated pytest CI workflow
+├── .streamlit/
+│   └── config.toml                # Streamlit Cloud theme & server config
 ├── train.py                       # Reproducible training, GroupKFold CV & conformal calibration
 ├── LICENSE
 ├── README.md
