@@ -53,18 +53,20 @@ BigMart operates multiple retail outlets selling thousands of products. Sales va
 
 ---
 
-## Key Results (5-Fold `GroupKFold` by `Item_Identifier`)
+## Key Results
 
-| Evaluation Lens | Metric | Value | Notes |
+Evaluated out-of-fold using 5-fold GroupKFold grouped by `Item_Identifier`.
+
+| Evaluation Lens | Metric | Result | Notes |
 |---|---|---|---|
-| **SKU-Outlet Regression** (`XGBoost`) | **Grouped-CV R² / RMSE / MAE** | **`0.6000` / `₹1,078.5` / `₹756.2`** | `-34.7%` RMSE vs baseline (`₹1,652.0`), holdout `R² = 0.6189` (`Stacking Ensemble`: `0.6194`) |
-| **Store-Level Roll-Up** (`10` stores, OOF) | **Accuracy / R² / MAPE** | **`95.91%` / `0.9988` / `4.09%`** | Zero-mean SKU noise cancels at store budget level |
-| **Outlet × Category Roll-Up** (`30` segments, OOF) | **Accuracy / R² / MAPE** | **`94.92%` / `0.9992` / `5.08%`** | Actionable category-level inventory forecast |
-| **Conformal 90% Prediction Intervals** (`q05`–`q95`) | **Empirical Coverage** | **`90.0%`** | Calibrated out-of-fold (`Δ ±₹16.5` conformal shift) |
-| **Top-Quartile High-Revenue SKU Detection** | **ROC-AUC** | **`0.8894`** | Spots top-25% revenue product-outlet pairs (`≥ ₹3,101`) |
+| SKU-Outlet Regression (XGBoost) | CV R² / RMSE / MAE | **0.6000** / ₹1,078.5 / ₹756.2 | 34.7% lower RMSE vs baseline; holdout R² = 0.6189 (Stacking: 0.6194) |
+| Store-Level Roll-Up (10 stores) | Accuracy / R² / MAPE | **95.91%** / 0.9988 / 4.09% | Item-level noise cancels at store budget level |
+| Outlet × Category Roll-Up (30 segments) | Accuracy / R² / MAPE | **94.92%** / 0.9992 / 5.08% | Reliable category inventory forecast |
+| Conformal 90% Intervals (q05–q95) | Empirical Coverage | **90.0%** | Calibrated out-of-fold (±₹16.5 conformal shift) |
+| High-Revenue SKU Detection | ROC-AUC | **0.8894** | Top-25% revenue pairs (≥ ₹3,101) |
 
-- **Top Drivers (Permutation R² Drop):** `Item_MRP` (`42.7%`), `Outlet_Type` (`41.1%`), `Outlet_Identifier` (`7.3%`), `MRP_Cluster` (`6.2%`), `Outlet_Age` (`2.6%`).
-- **How to Read These Numbers:** Individual product-store sales naturally fluctuate—even knowing the exact store and price tier only explains about **60%** of single-item variation (`R² = 0.6000`). Pairing each forecast with a **90% range** and rolling predictions up to the **store (`95.9%` accuracy)** and **category (`94.9%` accuracy)** levels averages out daily item noise for reliable retail planning.
+- **Top Drivers (Permutation R² Drop):** `Item_MRP` (42.7%), `Outlet_Type` (41.1%), `Outlet_Identifier` (7.3%), `MRP_Cluster` (6.2%), `Outlet_Age` (2.6%).
+- **How to Read These Numbers:** Individual product-store sales naturally fluctuate—even knowing the exact store and price tier only explains about 60% of single-item variation (R² = 0.6000). Pairing each forecast with a 90% range and rolling predictions up to the store (95.9% accuracy) and category (94.9% accuracy) levels averages out daily item noise for reliable retail planning.
 
 ---
 
