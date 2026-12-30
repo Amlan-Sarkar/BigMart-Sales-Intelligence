@@ -36,6 +36,25 @@ st.markdown(
         border: 1px solid rgba(128, 128, 128, 0.25);
         padding: 0.85rem 1rem;
         border-radius: 0.6rem;
+        min-height: 132px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: clamp(1.25rem, 1.65vw, 1.65rem);
+    }
+    [data-testid="stMetricValue"] > div {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.2;
+    }
+    [data-testid="stMetricLabel"] > div > p {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     </style>
     """,
@@ -326,20 +345,39 @@ with tab1:
     st.divider()
     st.subheader("Forecast & Risk Band")
 
+    base_val, shap_df = compute_row_shap(X_single)
+    base_display = base_val if base_val is not None else 2180.0
+    vs_avg_pct = (pred_val / base_display - 1.0) if base_display > 0 else 0.0
+
     m1, m2, m3, m4 = st.columns(4)
     with m1:
-        st.metric("Predicted Sales", f"₹{pred_val:,.0f}")
+        st.metric(
+            "Predicted Sales",
+            f"₹{pred_val:,.0f}",
+            f"{vs_avg_pct:+.0%} vs avg",
+            delta_color="normal" if vs_avg_pct >= 0 else "inverse",
+        )
     with m2:
-        st.metric("90% Conformal Range", f"₹{low_val:,.0f} – ₹{high_val:,.0f}")
+        st.metric(
+            "90% Conformal Range",
+            f"₹{low_val:,.0f}–₹{high_val:,.0f}",
+            f"Width ₹{(high_val - low_val):,.0f}",
+            delta_color="off",
+        )
     with m3:
-        tier_label = "Top-25% High Revenue" if pred_val >= high_value_thresh else "Standard Revenue"
-        st.metric("Revenue Tier", tier_label, f"Cutoff ₹{high_value_thresh:,.0f}")
+        is_top_tier = pred_val >= high_value_thresh
+        tier_label = "Top 25%" if is_top_tier else "Standard"
+        st.metric(
+            "Revenue Tier",
+            tier_label,
+            f"Cutoff ₹{high_value_thresh:,.0f}",
+            delta_color="normal" if is_top_tier else "off",
+        )
     with m4:
         st.metric("Unseen-Item CV R²", f"{best_cv['R2']:.3f}", f"MAE ±₹{best_cv['MAE']:,.0f}")
 
     # Live SHAP Driver Breakdown
     st.markdown("#### 🔍 Why This Forecast? (Live SHAP Feature Drivers)")
-    base_val, shap_df = compute_row_shap(X_single)
     if shap_df is not None:
         s_col1, s_col2 = st.columns([1.4, 1.0])
         with s_col1:
@@ -472,10 +510,10 @@ with tab3:
     st.subheader("Validated Out-of-Fold Performance (5-Fold GroupKFold)")
 
     v1, v2, v3, v4, v5 = st.columns(5)
-    v1.metric("Store Accuracy (OOF)", f"{aggregate_info['store_accuracy_pct']:.2f}%", f"R² {aggregate_info['store_r2']:.4f}")
-    v2.metric("Category×Store Accuracy", f"{aggregate_info['segment_accuracy_pct']:.2f}%", f"R² {aggregate_info['segment_r2']:.4f}")
+    v1.metric("Store Accuracy", f"{aggregate_info['store_accuracy_pct']:.2f}%", f"R² {aggregate_info['store_r2']:.4f}")
+    v2.metric("Category×Store Acc.", f"{aggregate_info['segment_accuracy_pct']:.2f}%", f"R² {aggregate_info['segment_r2']:.4f}")
     v3.metric("90% Interval Coverage", f"{conformal_info['calibrated_coverage']:.1%}", f"Raw {conformal_info['raw_coverage']:.1%}")
-    v4.metric("Top-25% SKU AUC", f"{cls_info['top_quartile_roc_auc']:.4f}")
+    v4.metric("Top-25% SKU AUC", f"{cls_info['top_quartile_roc_auc']:.4f}", f"Sales ≥ ₹{high_value_thresh:,.0f}", delta_color="off")
     v5.metric("Best SKU CV R²", f"{best_cv['R2']:.4f}", f"RMSE ₹{best_cv['RMSE']:,.0f}")
 
     st.divider()
@@ -575,10 +613,10 @@ with tab4:
             )
 
     st.info(
-        "**Why Row-Level R² Caps Near ~0.60 (and Why That's Honest):** "
+        "**Why Row-Level R² Caps Near ~0.60:** "
         "Even an in-sample lookup on `Outlet_Identifier` + 10 `Item_MRP` quantiles only explains "
         "`R² = 0.6053` on `Train.csv`; the remaining ~39.5% is irreducible store-SKU randomness. "
-        "Combining `GroupKFold` validation (`R² 0.6000`), Conformal Quantile Intervals (`90.0%` coverage), "
-        "and Store/Category roll-ups (`95.9%` / `94.9%` accuracy) turns noisy SKU estimates into "
+        "Combining `GroupKFold` validation at `R² 0.6000`, Conformal Quantile Intervals at `90.0%` coverage, "
+        "and Store/Category roll-ups at `95.9%` / `94.9%` accuracy turns noisy SKU estimates into "
         "reliable retail decisions without target leakage."
     )
