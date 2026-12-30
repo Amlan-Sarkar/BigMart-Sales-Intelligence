@@ -68,29 +68,31 @@ BigMart operates multiple retail outlets selling thousands of products. Sales va
 
 ---
 
-## Dashboard Screenshots *(v1 Archive)*
+## Dashboard Screenshots
 
-> *(These screenshots are from the initial v1 3-tab release; the current 4-tab app adds live per-prediction SHAP drivers, the MRP/Outlet What-If Simulator, Batch CSV Forecasting, and Error Analysis.)*
+### 1. Sales Predictor & Simulator
 
-### Make Prediction
+![](dashboard/01-predictor-overview.png)
 
-![](<dashboard/08-landing pg.png>)
+![](dashboard/02-forecast-shap-drivers.png)
 
-![](<dashboard/8.5-after prediction.png>)
+![](dashboard/03-price-outlet-simulator.png)
 
-### Model Performance
+### 2. Batch Forecast & Roll-Up
 
-![](<dashboard/09-model performance tab.png>)
+![](dashboard/04-batch-forecast-rollup.png)
 
+### 3. Model Performance
 
-![](<dashboard/9.5-model performance tab.png>)
+![](dashboard/05-model-performance.png)
 
-### About
+![](dashboard/06-feature-importance.png)
 
-![](<dashboard/10-about tab.png>)
+### 4. Error Analysis
 
+![](dashboard/07-error-analysis-rollup.png)
 
-![](<dashboard/10.5-about tab.png>)
+![](dashboard/08-error-analysis-diagnostics.png)
 
 ---
 
@@ -115,12 +117,14 @@ BigMart operates multiple retail outlets selling thousands of products. Sales va
 │   ├── oof_results.csv            # Full 8,523 out-of-fold predictions + 90% intervals
 │   └── test_results.csv           # Holdout predictions vs. actuals
 ├── dashboard/                     # Dashboard screenshots
-│   ├── 08-landing pg.png
-│   ├── 8.5-after prediction.png
-│   ├── 09-model performance tab.png
-│   ├── 9.5-model performance tab.png
-│   ├── 10-about tab.png
-│   └── 10.5-about tab.png
+│   ├── 01-predictor-overview.png
+│   ├── 02-forecast-shap-drivers.png
+│   ├── 03-price-outlet-simulator.png
+│   ├── 04-batch-forecast-rollup.png
+│   ├── 05-model-performance.png
+│   ├── 06-feature-importance.png
+│   ├── 07-error-analysis-rollup.png
+│   └── 08-error-analysis-diagnostics.png
 ├── notebook/
 │   └── Amlan_Sarkar_BigMart_Sales_Intelligence_and_Prediction.ipynb
 ├── train.py                       # Reproducible training, GroupKFold CV & conformal calibration

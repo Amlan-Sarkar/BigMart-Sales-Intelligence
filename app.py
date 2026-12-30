@@ -187,7 +187,12 @@ with st.sidebar:
     st.metric("Store Roll-Up Accuracy", f"{aggregate_info['store_accuracy_pct']:.2f}%", f"R² {aggregate_info['store_r2']:.4f}")
     st.metric("90% Interval Coverage", f"{conformal_info['calibrated_coverage']:.1%}", f"Conformal Δ ±₹{conformal_delta:.0f}")
     st.metric("Top-Quartile SKU AUC", f"{cls_info['top_quartile_roc_auc']:.4f}", f"Threshold ≥ ₹{high_value_thresh:,.0f}")
-    st.metric("SKU Grouped-CV R²", f"{best_cv['R2']:.4f}", f"-{metrics_data['rmse_reduction_vs_baseline']:.1%} RMSE vs Baseline")
+    st.metric(
+        "SKU Grouped-CV R²",
+        f"{best_cv['R2']:.4f}",
+        f"-{metrics_data['rmse_reduction_vs_baseline']:.1%} RMSE vs Baseline",
+        delta_color="inverse",
+    )
     st.divider()
     st.caption("Validated via 5-fold GroupKFold grouped by `Item_Identifier` (zero product leakage).")
 
@@ -381,8 +386,8 @@ with tab1:
     if shap_df is not None:
         s_col1, s_col2 = st.columns([1.4, 1.0])
         with s_col1:
-            top_shap = shap_df.head(8).set_index("Feature")[["Impact_INR"]]
-            st.bar_chart(top_shap, height=280)
+            top_shap = shap_df.head(8).sort_values("Impact_INR", ascending=True).set_index("Feature")[["Impact_INR"]]
+            st.bar_chart(top_shap, height=280, horizontal=True)
         with s_col2:
             st.caption(
                 f"Dataset baseline average: **₹{base_val:,.0f}** → "
@@ -534,7 +539,7 @@ with tab3:
     comp_df = pd.DataFrame(rows).sort_values("Grouped CV R²", ascending=False)
     st.dataframe(comp_df, width="stretch", hide_index=True)
 
-    st.bar_chart(comp_df.set_index("Model")[["Grouped CV R²", "Holdout R²"]], height=320)
+    st.bar_chart(comp_df.set_index("Model")[["Grouped CV R²", "Holdout R²"]], height=320, stack=False)
 
     if importance_df is not None:
         st.divider()
@@ -542,7 +547,7 @@ with tab3:
         chart_imp = importance_df.set_index("Feature")[["Importance_Pct"]].sort_values(
             "Importance_Pct", ascending=True
         )
-        st.bar_chart(chart_imp, height=360)
+        st.bar_chart(chart_imp, height=360, horizontal=True)
 
 
 # ============================================================================
@@ -559,7 +564,7 @@ with tab4:
             f"`MAPE = {aggregate_info['store_mape']:.2%}`)."
         )
         store_comp = oof_df.groupby("Outlet_Identifier")[["Actual", "Predicted"]].sum()
-        st.bar_chart(store_comp, height=320)
+        st.bar_chart(store_comp, height=320, stack=False)
 
         st.markdown("#### 2. Segment Error Breakdown by Outlet Type & Pricing Tier")
         oof_local = oof_df.copy()
